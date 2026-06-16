@@ -1,0 +1,33 @@
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+	ViewData["Title"] = "Error";
+}
+
+<div class="container my-5">
+	<div class="row">
+		<div class="col-lg-6 mx-auto text-center">
+			<div class="error-page">
+				<i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 5rem;"></i>
+				<h1 class="display-4 mt-4">Oops! Something went wrong</h1>
+				<p class="lead text-muted mt-3">
+					We're sorry, but an error occurred while processing your request.
+				</p>
+
+				@if (Model.ShowRequestId)
+				{
+					<div class="alert alert-light mt-4">
+						<strong>Request ID:</strong> <code>@Model.RequestId</code>
+					</div>
+				}
+
+				<div class="mt-4">
+					<a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+						<i class="bi bi-house-door me-2"></i>Go to Home
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

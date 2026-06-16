@@ -1,0 +1,204 @@
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@model TaskDetailsViewModel
+
+@{
+	ViewData["Title"] = "Task Details";
+}
+
+<div class="mb-4">
+	<a asp-action="Index" asp-route-todoListId="@Model.TodoListId" class="btn btn-outline-secondary">
+		&larr; Back to Tasks
+	</a>
+</div>
+
+<div class="card @(Model.IsOverdue ? "border-danger" : "")">
+	<div class="card-header @(Model.IsOverdue ? "bg-danger" : "bg-primary") text-white">
+		<h2 class="mb-0">
+			@Model.Title
+			@if (Model.IsOverdue)
+			{
+				<span class="badge bg-warning text-dark ms-2">OVERDUE</span>
+			}
+		</h2>
+	</div>
+	<div class="card-body">
+		<dl class="row">
+			<dt class="col-sm-3">List</dt>
+			<dd class="col-sm-9">
+				<a asp-action="Index" asp-route-todoListId="@Model.TodoListId">@Model.TodoListTitle</a>
+			</dd>
+
+			<dt class="col-sm-3">Description</dt>
+			<dd class="col-sm-9">@(Model.Description ?? "No description provided")</dd>
+
+			<dt class="col-sm-3">Status</dt>
+			<dd class="col-sm-9">
+				@if (Model.Status == "NotStarted")
+				{
+					<span class="badge bg-secondary">Not Started</span>
+				}
+				else if (Model.Status == "InProgress")
+				{
+					<span class="badge bg-primary">In Progress</span>
+				}
+				else if (Model.Status == "Completed")
+				{
+					<span class="badge bg-success">Completed</span>
+				}
+			</dd>
+
+			<dt class="col-sm-3">Due Date</dt>
+			<dd class="col-sm-9">
+				@if (Model.DueDate.HasValue)
+				{
+					<span class="@(Model.IsOverdue ? "text-danger fw-bold" : "")">
+						@Model.DueDate.Value.ToString("MMMM dd, yyyy")
+						@if (Model.IsOverdue)
+						{
+							<span class="badge bg-danger ms-2">OVERDUE</span>
+						}
+					</span>
+				}
+				else
+				{
+					<span class="text-muted">No due date set</span>
+				}
+			</dd>
+
+			<dt class="col-sm-3">Created On</dt>
+			<dd class="col-sm-9">@Model.CreatedDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")</dd>
+		</dl>
+	</div>
+	<div class="card-footer">
+		<fieldset class="btn-group border-0 p-0 m-0">
+			<legend class="visually-hidden">Task actions</legend>
+			<a asp-action="Edit" asp-route-todoListId="@Model.TodoListId" asp-route-id="@Model.Id"
+			   class="btn btn-warning">Edit</a>
+			<a asp-action="Delete" asp-route-todoListId="@Model.TodoListId" asp-route-id="@Model.Id"
+			   class="btn btn-danger">Delete</a>
+		</fieldset>
+	</div>
+</div>
+
+<!-- Tags Section -->
+<div class="card shadow-sm mb-4">
+	<div class="card-header bg-light">
+		<h5 class="mb-0">
+			<i class="bi bi-tags"></i> Tags
+		</h5>
+	</div>
+	<div class="card-body">
+		@if (Model.Tags != null && Model.Tags.Any())
+		{
+			<div class="tags-list mb-3">
+				@foreach (var tag in Model.Tags)
+				{
+					<div class="tag-badge">
+						<i class="bi bi-tag-fill"></i>
+						<a asp-controller="Tags" asp-action="Tasks" asp-route-id="@tag.Id">
+							@tag.Name
+						</a>
+						<form asp-controller="Tags" asp-action="RemoveFromTask"
+							  asp-route-todoListId="@Model.TodoListId"
+							  asp-route-taskId="@Model.Id"
+							  asp-route-tagId="@tag.Id"
+							  method="post"
+							  class="d-inline"
+							  onsubmit="return confirm('Remove tag \'@tag.Name\'?');">
+							@Html.AntiForgeryToken()
+							<button type="submit" class="btn-remove-tag" title="Remove tag">
+								<i class="bi bi-x"></i>
+							</button>
+						</form>
+					</div>
+				}
+			</div>
+		}
+		else
+		{
+			<p class="text-muted mb-3">No tags added to this task.</p>
+		}
+
+		<form asp-controller="Tags" asp-action="AddToTask"
+			  asp-route-todoListId="@Model.TodoListId"
+			  asp-route-taskId="@Model.Id"
+			  method="post"
+			  class="add-tag-form">
+			<div class="input-group">
+				<input type="text"
+					   class="form-control"
+					   name="tagName"
+					   placeholder="Enter tag name..."
+					   required
+					   maxlength="50" />
+				<button type="submit" class="btn btn-primary">
+					<i class="bi bi-plus-lg me-1"></i>Add Tag
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Comments Section -->
+<div class="card shadow-sm mb-4">
+	<div class="card-header bg-light d-flex justify-content-between align-items-center">
+		<h5 class="mb-0">
+			<i class="bi bi-chat-left-text"></i> Comments
+		</h5>
+		<span class="badge bg-secondary" id="comment-count">0</span>
+	</div>
+	<div class="card-body">
+		<!-- Comments List -->
+		<div id="comments-list" class="mb-4">
+			<!-- Comments will be loaded here via JavaScript -->
+			<div class="text-center py-3">
+				<div class="spinner-border text-primary" aria-label="Loading comments"></div>
+                <output class="visually-hidden" aria-live="polite">Loading comments...</output>
+			</div>
+		</div>
+
+		<!-- Add Comment Form -->
+		<div class="add-comment-form">
+			<h6 class="mb-3">Add a Comment</h6>
+			<form id="add-comment-form">
+				@Html.AntiForgeryToken()
+				<input type="hidden" name="TaskId" value="@Model.Id" />
+				<div class="mb-3">
+					<textarea class="form-control"
+							  name="Text"
+							  id="comment-text"
+							  rows="3"
+							  placeholder="Write your comment here..."
+							  maxlength="2000"
+							  required></textarea>
+					<div class="form-text">
+						<span id="char-count">0</span>/2000 characters
+					</div>
+				</div>
+				<button type="submit" class="btn btn-primary mb-3" id="submit-comment-btn">
+					<i class="bi bi-send"></i> Post Comment
+				</button>
+			</form>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script src="~/js/comment.js" asp-append-version="true"></script>
+	<script>
+		/* eslint-disable */
+		// Initialize when DOM is ready
+		document.addEventListener('DOMContentLoaded', function() {
+			window.commentsManager = new CommentsManager(
+				@Model.Id,
+				'@Url.Action("Create", "Comments")',
+				'@Url.Action("Update", "Comments")',
+				'@Url.Action("Delete", "Comments")'
+			);
+			commentsManager.loadComments();
+		});
+	</script>
+}

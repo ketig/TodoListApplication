@@ -1,0 +1,119 @@
+@model TodoListApp.WebApp.Models.TaskSearchResultViewModel
+
+@{
+	ViewData["Title"] = "Search Tasks";
+}
+
+@await Html.PartialAsync("_Breadcrumbs")
+
+<div class="container mt-4">
+	<div class="row">
+		<div class="col-md-12">
+			<h2 class="mb-4">
+				<i class="bi bi-search"></i> Search Tasks
+			</h2>
+
+			@if (TempData["ErrorMessage"] != null)
+			{
+				<div class="alert alert-danger alert-dismissible fade show" role="alert">
+					@TempData["ErrorMessage"]
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			}
+
+			<div class="card shadow-sm">
+				<div class="card-body">
+					<form asp-controller="Search" asp-action="Results" method="get" class="search-form">
+						<div class="row mb-3">
+							<div class="col-md-12">
+								<label for="SearchText" class="form-label fw-bold">
+									<i class="bi bi-type"></i> Search by Title
+								</label>
+								<input type="text"
+									   class="form-control"
+									   id="SearchText"
+									   name="SearchText"
+									   placeholder="Enter task title keywords..."
+									   value="@Model.SearchCriteria.SearchText" />
+								<small class="form-text text-muted">
+									Search for tasks containing specific text in the title
+								</small>
+							</div>
+						</div>
+
+						<div class="row mb-3">
+							<div class="col-md-6">
+								<label for="CreatedDateFrom" class="form-label fw-bold">
+									<i class="bi bi-calendar-plus"></i> Created From
+								</label>
+								<input type="date"
+									   class="form-control"
+									   id="CreatedDateFrom"
+									   name="CreatedDateFrom"
+									   value="@Model.SearchCriteria.CreatedDateFrom?.ToString("yyyy-MM-dd")" />
+							</div>
+							<div class="col-md-6">
+								<label for="CreatedDateTo" class="form-label fw-bold">
+									<i class="bi bi-calendar-check"></i> Created To
+								</label>
+								<input type="date"
+									   class="form-control"
+									   id="CreatedDateTo"
+									   name="CreatedDateTo"
+									   value="@Model.SearchCriteria.CreatedDateTo?.ToString("yyyy-MM-dd")" />
+							</div>
+						</div>
+
+						<div class="row mb-4">
+							<div class="col-md-6">
+								<label for="DueDateFrom" class="form-label fw-bold">
+									<i class="bi bi-calendar-event"></i> Due Date From
+								</label>
+								<input type="date"
+									   class="form-control"
+									   id="DueDateFrom"
+									   name="DueDateFrom"
+									   value="@Model.SearchCriteria.DueDateFrom?.ToString("yyyy-MM-dd")" />
+							</div>
+							<div class="col-md-6">
+								<label for="DueDateTo" class="form-label fw-bold">
+									<i class="bi bi-calendar-x"></i> Due Date To
+								</label>
+								<input type="date"
+									   class="form-control"
+									   id="DueDateTo"
+									   name="DueDateTo"
+									   value="@Model.SearchCriteria.DueDateTo?.ToString("yyyy-MM-dd")" />
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-md-12">
+								<button type="submit" class="btn btn-primary btn-lg">
+									<i class="bi bi-search"></i> Search Tasks
+								</button>
+								<a asp-controller="Search" asp-action="Index" class="btn btn-secondary btn-lg ms-2">
+									<i class="bi bi-arrow-counterclockwise"></i> Clear
+								</a>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="mt-4">
+				<div class="alert alert-info">
+					<h5 class="alert-heading">
+						<i class="bi bi-info-circle"></i> Search Tips
+					</h5>
+					<ul class="mb-0">
+						<li>Enter text to search for tasks by title</li>
+						<li>Use date ranges to filter by creation date or due date</li>
+						<li>Combine multiple criteria for more specific results</li>
+						<li>Leave fields empty to search all tasks</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

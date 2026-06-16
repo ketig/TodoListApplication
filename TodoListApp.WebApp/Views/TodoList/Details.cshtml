@@ -1,0 +1,47 @@
+@model TodoListViewModel
+
+@{
+	ViewData["Title"] = "List Details";
+}
+
+<div class="mb-4">
+	<a asp-action="Index" class="btn btn-outline-secondary">
+		&larr; Back to Lists
+	</a>
+</div>
+
+<div class="card">
+	<div class="card-header bg-primary text-white">
+		<h2 class="mb-0">@Model.Title</h2>
+	</div>
+	<div class="card-body">
+		<dl class="row">
+			<dt class="col-sm-3">Description</dt>
+			<dd class="col-sm-9">@(Model.Description ?? "No description provided")</dd>
+
+			<dt class="col-sm-3">Number of Tasks</dt>
+			<dd class="col-sm-9">@Model.TaskCount</dd>
+
+			<dt class="col-sm-3">Created On</dt>
+			<dd class="col-sm-9">@Model.CreatedAt.ToString("MMMM dd, yyyy 'at' hh:mm tt")</dd>
+
+			<dt class="col-sm-3">Last Updated</dt>
+			<dd class="col-sm-9">@Model.UpdatedAt.ToString("MMMM dd, yyyy 'at' hh:mm tt")</dd>
+		</dl>
+	</div>
+	<div class="card-footer">
+        <fieldset class="btn-group">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+        </fieldset>
+	</div>
+</div>
+
+<div class="mt-4">
+	<h3>Tasks in this List</h3>
+	<p>
+		<a asp-controller="Task" asp-action="Index" asp-route-todoListId="@Model.Id" class="btn btn-primary">
+			View Tasks (@Model.TaskCount)
+		</a>
+	</p>
+</div>

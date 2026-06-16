@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TodoListApp.WebApi/TodoListApp.WebApi.csproj" Id="92802503-2480-4f30-9e5b-09ba58c04de7" />
+  <Project Path="TodoListApp.WebApp/TodoListApp.WebApp.csproj" />
+</Solution>

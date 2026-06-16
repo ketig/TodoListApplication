@@ -1,0 +1,58 @@
+@model TaskViewModel
+
+@{
+	ViewData["Title"] = "Create New Task";
+}
+
+<div class="mb-4">
+	<a asp-action="Index" asp-route-todoListId="@Model.TodoListId" class="btn btn-outline-secondary">
+		&larr; Back to Tasks
+	</a>
+</div>
+
+<h1>@ViewData["Title"]</h1>
+<p class="text-muted">List: <strong>@Model.TodoListTitle</strong></p>
+
+<div class="row">
+	<div class="col-md-8">
+		<form asp-action="Create" method="post">
+			<input type="hidden" asp-for="TodoListId" />
+			<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+			<div class="mb-3">
+				<label asp-for="Title" class="form-label" for="Title">Title</label>
+				<input asp-for="Title" class="form-control" placeholder="Enter task title" autofocus />
+				<span asp-validation-for="Title" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="Description" class="form-label" for="Description">Description</label>
+				<textarea asp-for="Description" class="form-control" rows="4"
+						  placeholder="Enter task description (optional)"></textarea>
+				<span asp-validation-for="Description" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="DueDate" class="form-label" for="DueDate">Due Date</label>
+				<input asp-for="DueDate" class="form-control" type="date" />
+				<span asp-validation-for="DueDate" class="text-danger"></span>
+				<small class="form-text text-muted">Leave empty if no due date</small>
+			</div>
+
+			<div class="mb-3">
+				<button type="submit" class="btn btn-primary">Create Task</button>
+				<a asp-action="Index" asp-route-todoListId="@Model.TodoListId" class="btn btn-secondary">Cancel</a>
+			</div>
+		</form>
+	</div>
+	<div class="col-md-4">
+		<div class="alert alert-info">
+			<h5>Note</h5>
+			<p class="mb-0">This task will be automatically assigned to you when created.</p>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

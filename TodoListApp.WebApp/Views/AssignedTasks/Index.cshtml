@@ -1,0 +1,151 @@
+@model AssignedTasksViewModel
+
+@{
+	ViewData["Title"] = "My Assigned Tasks";
+}
+
+@await Html.PartialAsync("_Breadcrumbs")
+
+<h1>@ViewData["Title"]</h1>
+<p class="text-muted">Tasks assigned to you: @Model.Tasks.Count</p>
+
+<!-- Filter by Status & Sort -->
+<div class="card mb-4">
+	<div class="card-body">
+		<form asp-action="Index" method="get" class="row g-3">
+			<div class="col-md-4">
+				<label for="status" class="form-label">Filter by Status</label>
+				<select name="status" class="form-select" onchange="this.form.submit()">
+					<option value="">Active Tasks (Default)</option>
+					<option value="all" selected="@(Model.StatusFilter == "all")">All Tasks</option>
+					<option value="NotStarted" selected="@(Model.StatusFilter == "NotStarted")">Not Started</option>
+					<option value="InProgress" selected="@(Model.StatusFilter == "InProgress")">In Progress</option>
+					<option value="Completed" selected="@(Model.StatusFilter == "Completed")">Completed</option>
+				</select>
+			</div>
+
+			<div class="col-md-4">
+				<label for="sortBy" class="form-label">Sort By</label>
+				<select name="sortBy" class="form-select" onchange="this.form.submit()">
+					<option value="">Default (Status, Due Date)</option>
+					<option value="title" selected="@(Model.SortBy == "title")">Task Title</option>
+					<option value="duedate" selected="@(Model.SortBy == "duedate")">Due Date</option>
+				</select>
+			</div>
+
+			<div class="col-md-4">
+				<label for="sortOrder" class="form-label">Sort Order</label>
+				<select name="sortOrder" class="form-select" onchange="this.form.submit()">
+					<option value="asc" selected="@(Model.SortOrder == "asc")">Ascending</option>
+					<option value="desc" selected="@(Model.SortOrder == "desc")">Descending</option>
+				</select>
+			</div>
+		</form>
+	</div>
+</div>
+
+@if (!Model.Tasks.Any())
+{
+	<div class="alert alert-info">
+		<h4 class="alert-heading">No assigned tasks!</h4>
+		<p>You don't have any tasks assigned to you@(string.IsNullOrEmpty(Model.StatusFilter) || Model.StatusFilter == "all" ? "" : $" with status '{Model.StatusFilter}'").</p>
+	</div>
+}
+else
+{
+	<div class="row">
+		@foreach (var task in Model.Tasks)
+		{
+			<div class="col-md-6 col-lg-4 mb-4">
+				<div class="card h-100 @(task.IsOverdue ? "border-danger" : "")">
+					@if (task.IsOverdue)
+					{
+						<div class="card-header bg-danger text-white">
+							<small><strong>OVERDUE</strong></small>
+						</div>
+					}
+					<div class="card-body @(task.IsOverdue ? "bg-danger-subtle" : "")">
+						<h5 class="card-title @(task.Status == "Completed" ? "text-decoration-line-through text-muted" : "")">
+							@task.Title
+						</h5>
+						@if (!string.IsNullOrEmpty(task.Description))
+						{
+							<p class="card-text text-muted small mb-2">
+								@(task.Description.Length > 100 ? task.Description.Substring(0, 100) + "..." : task.Description)
+							</p>
+						}
+
+						<div class="mb-2">
+							@if (task.Status == "NotStarted")
+							{
+								<span class="badge bg-secondary">Not Started</span>
+							}
+							else if (task.Status == "InProgress")
+							{
+								<span class="badge bg-primary">In Progress</span>
+							}
+							else if (task.Status == "Completed")
+							{
+								<span class="badge bg-success">Completed</span>
+							}
+						</div>
+
+						@if (task.DueDate.HasValue)
+						{
+							<p class="card-text">
+								<small class="@(task.IsOverdue ? "text-danger fw-bold" : "text-muted")">
+									Due: @task.DueDate.Value.ToString("MMM dd, yyyy")
+								</small>
+							</p>
+						}
+
+						<!-- Quick Status Update -->
+						<div class="mt-3">
+							<form asp-action="UpdateStatus" method="post" class="d-inline">
+								@Html.AntiForgeryToken()
+								<input type="hidden" name="taskId" value="@task.Id" />
+								<input type="hidden" name="returnStatus" value="@Model.StatusFilter" />
+								<input type="hidden" name="returnSortBy" value="@Model.SortBy" />
+								<input type="hidden" name="returnSortOrder" value="@Model.SortOrder" />
+
+								<fieldset>
+									<legend class="form-label small">Quick Update:</legend>
+									<div class="btn-group w-100">
+										@if (task.Status != "NotStarted")
+										{
+											<button type="submit" name="newStatus" value="NotStarted"
+													class="btn btn-sm btn-outline-secondary">
+												Not Started
+											</button>
+										}
+										@if (task.Status != "InProgress")
+										{
+											<button type="submit" name="newStatus" value="InProgress"
+													class="btn btn-sm btn-outline-primary">
+												In Progress
+											</button>
+										}
+										@if (task.Status != "Completed")
+										{
+											<button type="submit" name="newStatus" value="Completed"
+													class="btn btn-sm btn-outline-success">
+												Complete
+											</button>
+										}
+									</div>
+								</fieldset>
+							</form>
+						</div>
+					</div>
+					<div class="card-footer bg-white">
+						<a asp-controller="Task" asp-action="Details"
+						   asp-route-todoListId="@task.TodoListId" asp-route-id="@task.Id"
+						   class="btn btn-sm btn-primary w-100">
+							View Details
+						</a>
+					</div>
+				</div>
+			</div>
+		}
+	</div>
+}

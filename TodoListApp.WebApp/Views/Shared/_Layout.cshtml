@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>@ViewData["Title"] - TodoList App</title>
+	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body class="sidebar-layout">
+	<!-- Sidebar Navigation -->
+	<div class="sidebar" id="sidebar">
+		<div class="sidebar-header">
+			<div class="d-flex align-items-center">
+				<i class="bi bi-check-circle-fill sidebar-logo"></i>
+				<span class="sidebar-brand">TodoList</span>
+			</div>
+			<button class="sidebar-toggle d-lg-none" id="sidebarToggle">
+				<i class="bi bi-x-lg"></i>
+			</button>
+		</div>
+
+		<nav class="sidebar-nav" aria-label="navbar">
+			<a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+			   asp-controller="Home" asp-action="Index">
+				<i class="bi bi-house-door"></i>
+				<span>Home</span>
+			</a>
+
+			@* Show these links only when authenticated *@
+			@if (Context.Session.GetString("UserName") != null)
+			{
+				<a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TodoList" ? "active" : "")"
+				   asp-controller="TodoList" asp-action="Index">
+					<i class="bi bi-list-ul"></i>
+					<span>My Lists</span>
+				</a>
+
+				<a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AssignedTasks" ? "active" : "")"
+				   asp-controller="AssignedTasks" asp-action="Index">
+					<i class="bi bi-person-check"></i>
+					<span>My Tasks</span>
+				</a>
+
+				<a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Search" ? "active" : "")"
+				   asp-controller="Search" asp-action="Index">
+					<i class="bi bi-search"></i>
+					<span>Search</span>
+				</a>
+
+				<a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Tags" ? "active" : "")"
+				   asp-controller="Tags" asp-action="Index">
+					<i class="bi bi-tags"></i>
+					<span>Tags</span>
+				</a>
+			}
+		</nav>
+
+		@* User info and logout - only when authenticated *@
+		@if (Context.Session.GetString("UserName") != null)
+		{
+			<div class="sidebar-footer">
+				<div class="user-info">
+					<div class="user-avatar">
+						<i class="bi bi-person-circle"></i>
+					</div>
+					<div class="user-details">
+						<div class="user-name">@Context.Session.GetString("UserName")</div>
+						<a asp-controller="Account" asp-action="Profile" class="user-link">My Profile</a>
+					</div>
+				</div>
+				<form asp-controller="Account" asp-action="Logout" method="post">
+					@Html.AntiForgeryToken()
+					<button type="submit" class="btn-signout">
+						<i class="bi bi-box-arrow-right"></i>
+						<span>Sign Out</span>
+					</button>
+				</form>
+			</div>
+		}
+		else
+		{
+			@* Login/Register links when not authenticated *@
+			<div class="sidebar-footer">
+				<div class="auth-links">
+					<a asp-controller="Account" asp-action="Login" class="btn btn-primary w-100 mb-2">
+						<i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+					</a>
+					<a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary w-100">
+						<i class="bi bi-person-plus me-2"></i>Register
+					</a>
+				</div>
+			</div>
+		}
+	</div>
+
+	<!-- Mobile Overlay -->
+	<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+	<!-- Main Content -->
+	<div class="main-wrapper">
+		<!-- Top Bar (Mobile) -->
+		<div class="topbar d-lg-none">
+			<button class="topbar-toggle" id="mobileToggle">
+				<i class="bi bi-list"></i>
+			</button>
+			<span class="topbar-title">@ViewData["Title"]</span>
+			@if (Context.Session.GetString("UserName") != null)
+			{
+				<div class="topbar-user">
+					<a asp-controller="Account" asp-action="Profile" class="text-decoration-none">
+						<i class="bi bi-person-circle"></i>
+					</a>
+				</div>
+			}
+		</div>
+
+		<main role="main" class="main-content" aria-label="renderbody">
+			@* Display success/error messages *@
+			@if (TempData["SuccessMessage"] != null)
+			{
+				<div class="alert alert-success alert-dismissible fade show" role="alert">
+					<i class="bi bi-check-circle me-2"></i>
+					@TempData["SuccessMessage"]
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			}
+
+			@if (TempData["ErrorMessage"] != null)
+			{
+				<div class="alert alert-danger alert-dismissible fade show" role="alert">
+					<i class="bi bi-exclamation-triangle me-2"></i>
+					@TempData["ErrorMessage"]
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			}
+
+			@if (TempData["InfoMessage"] != null)
+			{
+				<div class="alert alert-info alert-dismissible fade show" role="alert">
+					<i class="bi bi-info-circle me-2"></i>
+					@TempData["InfoMessage"]
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			}
+
+			@RenderBody()
+		</main>
+
+		<footer class="footer">
+			<div class="container-fluid">
+				<div class="row py-3">
+					<div class="col-md-6">
+						&copy; 2026 - TodoList App
+					</div>
+					<div class="col-md-6 text-end">
+						<a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+					</div>
+				</div>
+			</div>
+		</footer>
+	</div>
+
+	<script src="~/lib/jquery/dist/jquery.min.js"></script>
+	<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="~/js/site.js" asp-append-version="true"></script>
+	@await RenderSectionAsync("Scripts", required: false)
+
+	<script>
+		// Sidebar toggle for mobile
+		document.getElementById('mobileToggle')?.addEventListener('click', function() {
+			document.getElementById('sidebar').classList.add('show');
+			document.getElementById('sidebarOverlay').classList.add('show');
+		});
+
+		document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+			document.getElementById('sidebar').classList.remove('show');
+			document.getElementById('sidebarOverlay').classList.remove('show');
+		});
+
+		document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+			document.getElementById('sidebar').classList.remove('show');
+			this.classList.remove('show');
+		});
+
+		// Auto-dismiss alerts after 5 seconds
+		setTimeout(function() {
+			var alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
+			alerts.forEach(function(alert) {
+				var bsAlert = new bootstrap.Alert(alert);
+				bsAlert.close();
+			});
+		}, 5000);
+	</script>
+</body>
+</html>

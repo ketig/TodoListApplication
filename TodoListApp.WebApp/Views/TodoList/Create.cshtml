@@ -1,0 +1,42 @@
+@model TodoListViewModel
+
+@{
+	ViewData["Title"] = "Create New List";
+}
+
+<div class="mb-4">
+	<a asp-action="Index" class="btn btn-outline-secondary">
+		&larr; Back to Lists
+	</a>
+</div>
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+	<div class="col-md-8">
+		<form asp-action="Create" method="post">
+			<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+			<div class="mb-3">
+				<label asp-for="Title" class="form-label" for="Title">Title</label>
+				<input asp-for="Title" class="form-control" placeholder="Enter list title" />
+				<span asp-validation-for="Title" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<label asp-for="Description" class="form-label" for="Description">Description</label>
+				<textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter list description (optional)"></textarea>
+				<span asp-validation-for="Description" class="text-danger"></span>
+			</div>
+
+			<div class="mb-3">
+				<button type="submit" class="btn btn-primary">Create List</button>
+				<a asp-action="Index" class="btn btn-secondary">Cancel</a>
+			</div>
+		</form>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}
